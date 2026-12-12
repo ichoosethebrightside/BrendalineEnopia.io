@@ -11,7 +11,6 @@
 
     <!-- Environmental GIS Stylesheet -->
     <link rel="stylesheet" href="assets/css/environmental.css" />
-    
 </head>
 
 <body class="is-preload">
@@ -29,8 +28,12 @@
         <!-- Navigation -->
         <nav id="nav">
             <ul class="links">
-                <li><a href="index.html">Portfolio</a></li>
-                <li><a href="about.html">About</a></li>
+                <li>
+                    <a href="index.html">Portfolio</a>
+                </li>
+                <li>
+                    <a href="about.html">About</a>
+                </li>
                 <li class="active">
                     <a href="environmental.html">Environmental GIS</a>
                 </li>
@@ -78,50 +81,58 @@
                     environmental indicators.
                 </p>
 
-                <!-- Application A -->
-                <section id="mangrove">
-                    <h3>A. Mangrove and Coastal Ecosystem Monitoring</h3>
+                <!-- Environmental Application Selector -->
+                <div class="environment-tabs">
 
-                    <p>
-                        Monitor mangrove distribution, coastal
-                        vegetation conditions, changes in water
-                        coverage, and potential coastal ecosystem
-                        degradation.
+                    <button class="env-button active" data-map="mangrove">
+                        A. Mangrove Monitoring
+                    </button>
+
+                    <button class="env-button" data-map="urban">
+                        B. Urban Heat
+                    </button>
+
+                    <button class="env-button" data-map="forest">
+                        C. Forest Change
+                    </button>
+
+                    <button class="env-button" data-map="coastal">
+                        D. Coastal Water
+                    </button>
+
+                </div>
+
+                <!-- Selected Application Description -->
+                <div id="map-description">
+
+                    <h2 id="map-title">
+                        A. Mangrove and Coastal Ecosystem Monitoring
+                    </h2>
+
+                    <p id="map-text">
+                        Explore mangrove distribution, vegetation
+                        condition, water coverage, and potential
+                        coastal ecosystem changes.
                     </p>
-                </section>
 
-                <!-- Application B -->
-                <section id="urban-heat">
-                    <h3>B. Urban Heat and Environmental Vulnerability</h3>
+                </div>
 
-                    <p>
-                        Examine land surface temperature, urban
-                        heat patterns, vegetation coverage, and
-                        areas with potential environmental vulnerability.
-                    </p>
-                </section>
+                <!-- Interactive GIS Map Viewer -->
+                <div class="map-container">
 
-                <!-- Application C -->
-                <section id="forest-change">
-                    <h3>C. Forest Cover and Land-Use Change</h3>
+                    <iframe
+                        id="environmental-map"
+                        src="environmental/maps/mangrove.html"
+                        title="Philippine Environmental GIS Map">
+                    </iframe>
 
-                    <p>
-                        Analyze forest distribution, vegetation
-                        changes, land-cover patterns, and potential
-                        forest loss.
-                    </p>
-                </section>
+                </div>
 
-                <!-- Application D -->
-                <section id="coastal-water">
-                    <h3>D. Coastal Water Environmental Monitoring</h3>
-
-                    <p>
-                        Examine coastal water conditions, spectral
-                        indicators, suspended sediment patterns,
-                        and potential changes in coastal waters.
-                    </p>
-                </section>
+                <!-- Map Instructions -->
+                <p class="map-note">
+                    Select an application above to explore its
+                    environmental map.
+                </p>
 
             </section>
 
@@ -131,7 +142,9 @@
         <div id="copyright">
             <ul>
                 <li>&copy; Brendaline Enopia</li>
-                <li>Design: <a href="https://html5up.net">HTML5 UP</a></li>
+                <li>
+                    Design: <a href="https://html5up.net">HTML5 UP</a>
+                </li>
             </ul>
         </div>
 
@@ -145,6 +158,8 @@
     <script src="assets/js/breakpoints.min.js"></script>
     <script src="assets/js/util.js"></script>
     <script src="assets/js/main.js"></script>
+
+    <!-- Environmental GIS JavaScript -->
     <script src="assets/js/environmental.js"></script>
 
 </body>
