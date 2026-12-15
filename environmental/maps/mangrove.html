@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -50,6 +50,13 @@
                 #8c510a, #d8b365, #f5f5f5, #5ab4ac, #01665e
             );
         }
+
+        .mvi-gradient {
+            background: linear-gradient(
+                to right,
+                #2c7bb6, #abd9e9, #ffffbf, #fdae61, #d7191c
+            );
+        }
     </style>
 </head>
 
@@ -94,24 +101,26 @@
         }
     );
 
-    // MVI overlay
+    // National MVI overlay
     const mviLayer = L.imageOverlay(
         "mvi_national_500m.png",
-        bounds,
+        nationalBounds,
         {
             opacity: 0.85,
             interactive: false
         }
     );
 
-    // Layer selection
+    // Base maps
     const baseMaps = {
         "OpenStreetMap": osm
     };
 
+    // Selectable environmental indices
     const overlays = {
         "National NDVI (500 m)": ndviLayer,
-        "National NDWI (500 m)": ndwiLayer
+        "National NDWI (500 m)": ndwiLayer,
+        "National MVI (500 m)": mviLayer
     };
 
     L.control.layers(
@@ -120,64 +129,89 @@
         { collapsed: false }
     ).addTo(map);
 
-    // Separate NDVI legend
-    const ndviLegend = L.control({ position: "bottomright" });
+    // Legend creation
+    function createLegend(title, gradient, minimum, midpoint, maximum, description) {
+        const legend = L.control({ position: "bottomright" });
 
-    ndviLegend.onAdd = function () {
-        const div = L.DomUtil.create("div", "map-legend");
+        legend.onAdd = function () {
+            const div = L.DomUtil.create("div", "map-legend");
 
-        div.innerHTML = `
-            <strong>NDVI — Vegetation Greenness</strong>
-            <div class="legend-gradient ndvi-gradient"></div>
-            <div style="display:flex;justify-content:space-between;">
-                <span>-0.5</span>
-                <span>0.0</span>
-                <span>0.8</span>
-            </div>
-            <small>Lower → Higher vegetation greenness</small>
-            <br>
-            <small>Spatial resolution: 500 m</small>
-        `;
+            div.innerHTML = `
+                <strong>${title}</strong>
+                <div class="legend-gradient ${gradient}"></div>
+                <div style="display:flex;justify-content:space-between;">
+                    <span>${minimum}</span>
+                    <span>${midpoint}</span>
+                    <span>${maximum}</span>
+                </div>
+                <small>${description}</small>
+                <br>
+                <small>Spatial resolution: 500 m</small>
+            `;
 
-        return div;
+            return div;
+        };
+
+        return legend;
+    }
+
+    const legends = {
+        ndvi: createLegend(
+            "NDVI — Vegetation Greenness",
+            "ndvi-gradient",
+            "-0.5", "0.0", "0.8",
+            "Lower → Higher vegetation greenness"
+        ),
+
+        ndwi: createLegend(
+            "NDWI — Water Presence",
+            "ndwi-gradient",
+            "-0.7", "0.0", "0.7",
+            "Negative → Positive water-index values"
+        ),
+
+        mvi: createLegend(
+            "MVI — Mangrove Vegetation Index",
+            "mvi-gradient",
+            "-4.5", "0.0", "10.5",
+            "Lower → Higher MVI values; not a definitive mangrove classification"
+        )
     };
 
-    // Separate NDWI legend
-    const ndwiLegend = L.control({ position: "bottomright" });
+    // Display the initial NDVI legend
+    let activeLegend = "ndvi";
+    legends.ndvi.addTo(map);
 
-    ndwiLegend.onAdd = function () {
-        const div = L.DomUtil.create("div", "map-legend");
-
-        div.innerHTML = `
-            <strong>NDWI — Water Presence</strong>
-            <div class="legend-gradient ndwi-gradient"></div>
-            <div style="display:flex;justify-content:space-between;">
-                <span>-0.7</span>
-                <span>0.0</span>
-                <span>0.7</span>
-            </div>
-            <small>Negative → Positive water-index values</small>
-            <br>
-            <small>Spatial resolution: 500 m</small>
-            <br>
-            <small>Index values are not definitive water classifications.</small>
-        `;
-
-        return div;
-    };
-
-    // Show the legend corresponding to the selected overlay
-    ndviLegend.addTo(map);
-
+    // Switch legends when an overlay is selected
     map.on("overlayadd", function (event) {
-        if (event.layer === ndviLayer) {
-            map.removeControl(ndwiLegend);
-            ndviLegend.addTo(map);
-        }
+        const selected = {
+            [ndviLayer._leaflet_id]: "ndvi",
+            [ndwiLayer._leaflet_id]: "ndwi",
+            [mviLayer._leaflet_id]: "mvi"
+        };
 
-        if (event.layer === ndwiLayer) {
-            map.removeControl(ndviLegend);
-            ndwiLegend.addTo(map);
+        const legendKey = selected[event.layer._leaflet_id];
+
+        if (legendKey) {
+            map.removeControl(legends[activeLegend]);
+            legends[legendKey].addTo(map);
+            activeLegend = legendKey;
+        }
+    });
+
+    // Remove the legend when its corresponding overlay is deselected
+    map.on("overlayremove", function (event) {
+        const removed = {
+            [ndviLayer._leaflet_id]: "ndvi",
+            [ndwiLayer._leaflet_id]: "ndwi",
+            [mviLayer._leaflet_id]: "mvi"
+        };
+
+        const legendKey = removed[event.layer._leaflet_id];
+
+        if (legendKey && activeLegend === legendKey) {
+            map.removeControl(legends[activeLegend]);
+            activeLegend = null;
         }
     });
 
@@ -186,3 +220,4 @@
 
 </body>
 </html>
+```
