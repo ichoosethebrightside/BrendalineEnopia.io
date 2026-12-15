@@ -94,6 +94,16 @@
         }
     );
 
+    // MVI overlay
+    const mviLayer = L.imageOverlay(
+        "mvi_national_500m.png",
+        bounds,
+        {
+            opacity: 0.85,
+            interactive: false
+        }
+    );
+
     // Layer selection
     const baseMaps = {
         "OpenStreetMap": osm
