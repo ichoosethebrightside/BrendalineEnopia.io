@@ -4,13 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Philippine National Environmental Indices</title>
 
-    <title>Philippine National NDVI Map</title>
-
-    <link
-        rel="stylesheet"
-        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-    />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 
     <style>
         html, body {
@@ -32,26 +28,32 @@
             box-shadow: 0 1px 5px rgba(0,0,0,0.3);
             font: 12px Arial, sans-serif;
             line-height: 1.5;
+            max-width: 210px;
         }
 
         .legend-gradient {
             width: 180px;
             height: 12px;
             margin: 6px 0;
+        }
+
+        .ndvi-gradient {
             background: linear-gradient(
                 to right,
-                #a50026,
-                #fdae61,
-                #ffffbf,
-                #a6d96a,
-                #006837
+                #a50026, #fdae61, #ffffbf, #a6d96a, #006837
+            );
+        }
+
+        .ndwi-gradient {
+            background: linear-gradient(
+                to right,
+                #8c510a, #d8b365, #f5f5f5, #5ab4ac, #01665e
             );
         }
     </style>
 </head>
 
 <body>
-
 <div id="map"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -59,7 +61,6 @@
 <script>
     const map = L.map("map");
 
-    // Basemap
     const osm = L.tileLayer(
         "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
         {
@@ -68,67 +69,109 @@
         }
     ).addTo(map);
 
-    // NDVI geographic bounds
-    const ndviBounds = [
+    const nationalBounds = [
         [4.58101095, 116.92471738],
         [19.37808272, 126.79271078]
     ];
 
-    // National NDVI image overlay
+    // National NDVI overlay
     const ndviLayer = L.imageOverlay(
         "ndvi_national_500m.png",
-        ndviBounds,
+        nationalBounds,
         {
             opacity: 0.78,
             interactive: false
         }
     ).addTo(map);
 
-    // Layer control
+    // National NDWI overlay
+    const ndwiLayer = L.imageOverlay(
+        "ndwi_national_500m.png",
+        nationalBounds,
+        {
+            opacity: 0.78,
+            interactive: false
+        }
+    );
+
+    // Layer selection
     const baseMaps = {
         "OpenStreetMap": osm
     };
 
     const overlays = {
-        "National NDVI (500 m)": ndviLayer
+        "National NDVI (500 m)": ndviLayer,
+        "National NDWI (500 m)": ndwiLayer
     };
 
-    L.control.layers(baseMaps, overlays, {
-        collapsed: false
-    }).addTo(map);
+    L.control.layers(
+        baseMaps,
+        overlays,
+        { collapsed: false }
+    ).addTo(map);
 
-    // Cebu City marker
-    //L.marker([10.3157, 123.8854])
-       // .addTo(map)
-       // .bindPopup("<b>Cebu City</b><br>Central Visayas, Philippines");
+    // Separate NDVI legend
+    const ndviLegend = L.control({ position: "bottomright" });
 
-    // NDVI legend
-    const legend = L.control({ position: "bottomright" });
-
-    legend.onAdd = function () {
+    ndviLegend.onAdd = function () {
         const div = L.DomUtil.create("div", "map-legend");
 
         div.innerHTML = `
-            <strong>NDVI</strong>
-            <div class="legend-gradient"></div>
-            <div style="display:flex; justify-content:space-between;">
+            <strong>NDVI — Vegetation Greenness</strong>
+            <div class="legend-gradient ndvi-gradient"></div>
+            <div style="display:flex;justify-content:space-between;">
                 <span>-0.5</span>
                 <span>0.0</span>
                 <span>0.8</span>
             </div>
-            <small>Lower vegetation greenness → Higher vegetation greenness</small>
+            <small>Lower → Higher vegetation greenness</small>
             <br>
-            <small>500 m spatial resolution</small>
+            <small>Spatial resolution: 500 m</small>
         `;
 
         return div;
     };
 
-    legend.addTo(map);
+    // Separate NDWI legend
+    const ndwiLegend = L.control({ position: "bottomright" });
 
-    // Fit national coverage
-    map.fitBounds(ndviBounds);
+    ndwiLegend.onAdd = function () {
+        const div = L.DomUtil.create("div", "map-legend");
 
+        div.innerHTML = `
+            <strong>NDWI — Water Presence</strong>
+            <div class="legend-gradient ndwi-gradient"></div>
+            <div style="display:flex;justify-content:space-between;">
+                <span>-0.7</span>
+                <span>0.0</span>
+                <span>0.7</span>
+            </div>
+            <small>Negative → Positive water-index values</small>
+            <br>
+            <small>Spatial resolution: 500 m</small>
+            <br>
+            <small>Index values are not definitive water classifications.</small>
+        `;
+
+        return div;
+    };
+
+    // Show the legend corresponding to the selected overlay
+    ndviLegend.addTo(map);
+
+    map.on("overlayadd", function (event) {
+        if (event.layer === ndviLayer) {
+            map.removeControl(ndwiLegend);
+            ndviLegend.addTo(map);
+        }
+
+        if (event.layer === ndwiLayer) {
+            map.removeControl(ndviLegend);
+            ndwiLegend.addTo(map);
+        }
+    });
+
+    map.fitBounds(nationalBounds);
 </script>
 
 </body>
