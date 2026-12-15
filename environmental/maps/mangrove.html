@@ -29,6 +29,7 @@
             font: 12px Arial, sans-serif;
             line-height: 1.5;
             max-width: 210px;
+            margin-bottom: 8px;
         }
 
         .legend-gradient {
@@ -155,67 +156,38 @@
         return legend;
     }
 
-    const legends = {
-        ndvi: createLegend(
-            "NDVI — Vegetation Greenness",
-            "ndvi-gradient",
-            "-0.5", "0.0", "0.8",
-            "Lower → Higher vegetation greenness"
-        ),
+    // NDVI legend
+    const ndviLegend = createLegend(
+        "NDVI — Vegetation Greenness",
+        "ndvi-gradient",
+        "-0.5", "0.0", "0.8",
+        "Lower → Higher vegetation greenness"
+    );
 
-        ndwi: createLegend(
-            "NDWI — Water Presence",
-            "ndwi-gradient",
-            "-0.7", "0.0", "0.7",
-            "Negative → Positive water-index values"
-        ),
+    // NDWI legend
+    const ndwiLegend = createLegend(
+        "NDWI — Water Presence",
+        "ndwi-gradient",
+        "-0.7", "0.0", "0.7",
+        "Negative → Positive water-index values"
+    );
 
-        mvi: createLegend(
-            "MVI — Mangrove Vegetation Index",
-            "mvi-gradient",
-            "-4.5", "0.0", "10.5",
-            "Lower → Higher MVI values; not a definitive mangrove classification"
-        )
-    };
+    // MVI legend
+    const mviLegend = createLegend(
+        "MVI — Mangrove Vegetation Index",
+        "mvi-gradient",
+        "-4.5", "0.0", "10.5",
+        "Lower → Higher MVI values; not a definitive mangrove classification"
+    );
 
-    // Display the initial NDVI legend
-    let activeLegend = "ndvi";
-    legends.ndvi.addTo(map);
+    // Keep all three legends visible permanently
+    ndviLegend.addTo(map);
+    ndwiLegend.addTo(map);
+    mviLegend.addTo(map);
 
-    // Switch legends when an overlay is selected
-    map.on("overlayadd", function (event) {
-        const selected = {
-            [ndviLayer._leaflet_id]: "ndvi",
-            [ndwiLayer._leaflet_id]: "ndwi",
-            [mviLayer._leaflet_id]: "mvi"
-        };
-
-        const legendKey = selected[event.layer._leaflet_id];
-
-        if (legendKey) {
-            map.removeControl(legends[activeLegend]);
-            legends[legendKey].addTo(map);
-            activeLegend = legendKey;
-        }
-    });
-
-    // Remove the legend when its corresponding overlay is deselected
-    map.on("overlayremove", function (event) {
-        const removed = {
-            [ndviLayer._leaflet_id]: "ndvi",
-            [ndwiLayer._leaflet_id]: "ndwi",
-            [mviLayer._leaflet_id]: "mvi"
-        };
-
-        const legendKey = removed[event.layer._leaflet_id];
-
-        if (legendKey && activeLegend === legendKey) {
-            map.removeControl(legends[activeLegend]);
-            activeLegend = null;
-        }
-    });
-
+    // Initial national map extent
     map.fitBounds(nationalBounds);
+
 </script>
 
 </body>
